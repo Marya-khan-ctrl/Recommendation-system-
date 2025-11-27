@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.name }} - AI Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(to bottom right, #c4e2ac, #dfe69c);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+        
+        .content-container {
+            background-color: rgba(255, 242, 253, 0.9);
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar {
+            background-color: #2c3e50 !important;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .product-img {
+            max-height: 400px;
+            width: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        
+        .review-card {
+            margin-bottom: 15px;
+            border-left: 4px solid;
+            background-color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .positive { border-color: #28a745; }
+        .neutral { border-color: #6c757d; }
+        .negative { border-color: #dc3545; }
+        
+        .emotion-icon {
+            font-size: 1.2rem;
+            margin-right: 5px;
+        }
+        
+        .rating-stars {
+            color: #ffc107;
+            font-size: 1.2rem;
+        }
+        
+        .recommendation-card {
+            transition: transform 0.3s;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .recommendation-card:hover {
+            transform: scale(1.03);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .price-tag {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+        
+        .sentiment-badge {
+            font-size: 0.8rem;
+            padding: 5px 10px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('home') }}">AI Shop</a>
+            <div class="d-flex">
+                <a href="{{ url_for('cart') }}" class="btn btn-outline-light position-relative">
+                    <i class="bi bi-cart3"></i>
+                    {% if cart_count > 0 %}
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                        {{ cart_count }}
+                    </span>
+                    {% endif %}
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="content-container">
+            <div class="row">
+                <div class="col-md-6">
+                    <img src="{{ product.image_url }}" class="img-fluid product-img" alt="{{ product.name }}">
+                </div>
+                <div class="col-md-6">
+                    <h1 class="mb-3">{{ product.name }}</h1>
+                    <p class="text-muted mb-4">{{ product.category }}</p>
+                    
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="rating-stars">
+                            {% for i in range(5) %}
+                                {% if i < avg_rating %}
+                                    ★
+                                {% else %}
+                                    ☆
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <span class="ms-2">{{ "%.1f"|format(avg_rating) }} ({{ product.reviews|length }} reviews)</span>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <span class="badge bg-success sentiment-badge">{{ sentiment_counts.positive }} Positive</span>
+                        <span class="badge bg-secondary sentiment-badge ms-1">{{ sentiment_counts.neutral }} Neutral</span>
+                        <span class="badge bg-danger sentiment-badge ms-1">{{ sentiment_counts.negative }} Negative</span>
+                    </div>
+                    
+                    <h3 class="price-tag mb-4">₹{{ "{:,}".format(product.price) }}</h3>
+                    <p class="mb-4">{{ product.description }}</p>
+                    
+                    <div class="d-grid gap-2 d-md-block mb-4">
+                        <a href="{{ url_for('add_to_cart', product_id=product.id) }}" class="btn btn-primary btn-lg px-4">
+                            <i class="bi bi-cart-plus"></i> Add to Cart
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="content-container mt-4">
+            <div class="row">
+                <div class="col-md-6">
+                    <h3 class="mb-4">Customer Reviews</h3>
+                    
+                    {% if product.reviews %}
+                        {% for review in product.reviews %}
+                        <div class="card review-card {{ review.sentiment }} mb-3">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <h5>{{ review.user }}</h5>
+                                    <div class="rating-stars">
+                                        {% for i in range(5) %}
+                                            {% if i < review.rating %}
+                                                ★
+                                            {% else %}
+                                                ☆
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <p class="card-text mb-3">{{ review.text }}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-{% if review.sentiment == 'positive' %}success{% elif review.sentiment == 'negative' %}danger{% else %}secondary{% endif %}">
+                                        {{ review.sentiment|capitalize }}
+                                    </span>
+                                    <span>
+                                        {% if review.emotion == 'happy' %}
+                                            <i class="bi bi-emoji-smile"></i> Happy
+                                        {% elif review.emotion == 'angry' %}
+                                            <i class="bi bi-emoji-angry"></i> Angry
+                                        {% else %}
+                                            <i class="bi bi-emoji-neutral"></i> Neutral
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="alert alert-info">
+                            No reviews yet. Be the first to review!
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6">
+                    <h3 class="mb-4">Add Your Review</h3>
+                    <form method="POST" action="{{ url_for('add_review', product_id=product.id) }}">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Your Name</label>
+                            <input type="text" class="form-control" id="username" name="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="rating" class="form-label">Rating</label>
+                            <select class="form-select" id="rating" name="rating" required>
+                                <option value="5">★★★★★ Excellent</option>
+                                <option value="4">★★★★ Very Good</option>
+                                <option value="3">★★★ Good</option>
+                                <option value="2">★★ Fair</option>
+                                <option value="1">★ Poor</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="review_text" class="form-label">Your Review</label>
+                            <textarea class="form-control" id="review_text" name="review_text" rows="5" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-send"></i> Submit Review
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="content-container mt-4">
+            <h3 class="mb-4">Recommended Products</h3>
+            <div class="row">
+                {% for product in recommendations %}
+                <div class="col-md-4 mb-4">
+                    <div class="card recommendation-card h-100">
+                        <img src="{{ product.image_url }}" class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ product.name }}</h5>
+                            <p class="card-text text-muted">{{ product.category }}</p>
+                            <p class="card-text">₹{{ "{:,}".format(product.price) }}</p>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-primary w-100">
+                                <i class="bi bi-eye"></i> View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

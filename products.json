@@ -1,0 +1,26 @@
+[
+    {
+        "id": 1,
+        "name": "Wireless Headphones",
+        "category": "Electronics",
+        "price": 2999,
+        "description": "High quality wireless headphones with noise cancellation.",
+        "image_url": "https://example.com/images/headphones.jpg"
+    },
+    {
+        "id": 2,
+        "name": "Gaming Laptop",
+        "category": "Computers",
+        "price": 79999,
+        "description": "Powerful gaming laptop with RTX 3060 and 16GB RAM.",
+        "image_url": "https://example.com/images/laptop.jpg"
+    },
+    {
+        "id": 3,
+        "name": "Smart Watch",
+        "category": "Wearables",
+        "price": 5999,
+        "description": "Stylish smart watch with health tracking features.",
+        "image_url": "https://example.com/images/smartwatch.jpg"
+    }
+]

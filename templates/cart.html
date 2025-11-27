@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart - AI Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(to bottom right, #bbecf5, #78a5c9);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+        
+        .cart-container {
+            background-color: rgba(248, 204, 204, 0.9);
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar {
+            background-color: #2c3e50 !important;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .table {
+            background-color: rgb(255, 232, 223);
+        }
+        
+        .product-img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+        
+        .quantity-input {
+            width: 70px !important;
+            text-align: center;
+        }
+        
+        .btn-outline-secondary {
+            border-color: #6c757d;
+            color: #6c757d;
+        }
+        
+        .btn-outline-secondary:hover {
+            background-color: #6c757d;
+            color: rgb(255, 232, 223);
+        }
+        
+        .empty-cart-icon {
+            font-size: 3rem;
+            color: #6c757d;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('home') }}">AI Shop</a>
+            <div class="d-flex">
+                <a href="{{ url_for('cart') }}" class="btn btn-outline-light position-relative">
+                    <i class="bi bi-cart3"></i>
+                    {% if cart_count > 0 %}
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                        {{ cart_count }}
+                    </span>
+                    {% endif %}
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="cart-container">
+            <h1 class="mb-4"><i class="bi bi-cart4"></i> Your Shopping Cart</h1>
+            
+            {% if cart_items %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Product</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th>Total</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cart_items %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <img src="{{ item.image_url }}" alt="{{ item.name }}" class="product-img me-3">
+                                    <span>{{ item.name }}</span>
+                                </div>
+                            </td>
+                            <td>₹{{ "{:,}".format(item.price) }}</td>
+                            <td>
+                                <form method="POST" action="{{ url_for('update_cart', product_id=item.id) }}" class="d-flex">
+                                    <input type="number" name="quantity" value="{{ item.quantity }}" min="1" class="form-control quantity-input">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary ms-2">
+                                        <i class="bi bi-arrow-clockwise"></i>
+                                    </button>
+                                </form>
+                            </td>
+                            <td>₹{{ "{:,}".format(item.total_price) }}</td>
+                            <td>
+                                <div class="d-flex">
+                                    <a href="{{ url_for('remove_from_cart', product_id=item.id) }}" class="btn btn-sm btn-outline-danger me-2" title="Remove One">
+                                        <i class="bi bi-dash-circle"></i>
+                                    </a>
+                                    <a href="{{ url_for('remove_all_from_cart', product_id=item.id) }}" class="btn btn-sm btn-outline-danger" title="Remove All">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                            <td><strong>₹{{ "{:,}".format(total) }}</strong></td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            
+            <div class="d-flex justify-content-between mt-4">
+                <a href="{{ url_for('home') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Continue Shopping
+                </a>
+                <a href="{{ url_for('checkout') }}" class="btn btn-primary">
+                    Proceed to Checkout <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <div class="empty-cart-icon">
+                    <i class="bi bi-cart-x"></i>
+                </div>
+                <h4 class="mb-3">Your cart is empty</h4>
+                <p class="text-muted mb-4">Looks like you haven't added anything to your cart yet</p>
+                <a href="{{ url_for('home') }}" class="btn btn-primary">
+                    <i class="bi bi-shop"></i> Browse Products
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!-- templates/emotional_intelligence.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Emotional Intelligence</title>
+</head>
+<body>
+    <h1>Emotional Intelligence</h1>
+    <form method="post">
+        <label for="feeling">What are you feeling today?</label><br>
+        <input type="text" id="feeling" name="feeling" required value="{{ user_input if user_input else '' }}"><br><br>
+        <button type="submit">Get Recommendations</button>
+    </form>
+
+    {% if detected_emotion %}
+    <h2>Detected Emotion: {{ detected_emotion }}</h2>
+    <h3>Recommended Products:</h3>
+    <ul>
+        {% for product in recommended_products %}
+        <li>
+            <strong>{{ product.name }}</strong> - {{ product.category }} - Rs {{ product.price }}<br>
+            <img src="{{ product.image_url }}" alt="{{ product.name }}" width="100">
+            <p>{{ product.description }}</p>
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    <p><a href="{{ url_for('home') }}">Back to Home</a></p>
+</body>
+</html>

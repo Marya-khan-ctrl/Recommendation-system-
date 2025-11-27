@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h2 class="mb-0">AI Personal Shopper</h2>
+            </div>
+            <div class="card-body">
+                <h4 class="card-title">How are you feeling today?</h4>
+                
+                <form method="post" action="{{ url_for('recommend') }}">
+                    <div class="mb-3">
+                        <textarea class="form-control" name="mood_text" rows="3" placeholder="I feel...">{{ mood_text if mood_text }}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Recommend Products</button>
+                </form>
+                
+                {% if emotion %}
+                    <div class="alert alert-info mt-3">
+                        <h5>We detected you might be feeling <strong>{{ emotion }}</strong></h5>
+                        <p>We recommend <strong>{{ category }}</strong> products for you.</p>
+                    </div>
+                {% endif %}
+                
+                {% if recommended_products %}
+                    <h4 class="mt-4">Recommended Products</h4>
+                    <div class="row">
+                        {% for product in recommended_products %}
+                            <div class="col-md-6 mb-4">
+                                <div class="card product-card h-100">
+                                    <div class="card-body">
+                                        <div class="d-flex">
+                                            <div class="flex-shrink-0 me-3">
+                                                <div class="bg-light p-3 rounded text-center" style="width: 80px; height: 80px;">
+                                                    <i class="bi bi-bag" style="font-size: 2rem;"></i>
+                                                </div>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <h5 class="card-title">{{ product.name }}</h5>
+                                                <p class="card-text">${{ product.price }} | {{ product.category }}</p>
+                                                <div class="rating mb-2">
+                                                    {% for i in range(1, 6) %}
+                                                        {% if i <= product.rating %}
+                                                            <i class="bi bi-star-fill"></i>
+                                                        {% else %}
+                                                            <i class="bi bi-star"></i>
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                    <small class="text-muted">({{ product.rating }})</small>
+                                                </div>
+                                                <form method="post" action="{{ url_for('add_to_cart') }}">
+                                                    <input type="hidden" name="product_name" value="{{ product.name }}">
+                                                    <button type="submit" class="btn btn-primary btn-sm">Add to Cart</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% elif emotion == "Unknown" %}
+                    <div class="alert alert-warning mt-3">
+                        No recommendations available for unknown mood.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Emotional Intelligence</title>
+</head>
+<body>
+    <h1>Emotional Intelligence - What are you feeling?</h1>
+    <form method="POST">
+        <input type="text" name="emotion_input" placeholder="Enter your feelings..." required style="width:300px;">
+        <button type="submit">Submit</button>
+    </form>
+
+    {% if user_emotion %}
+        <h2>You entered: "{{ user_emotion }}"</h2>
+        <h3>Recommended products based on your emotion:</h3>
+        <ul>
+            {% for p in recommended %}
+                <li>
+                    <strong>{{ p.name }}</strong> - {{ p.description }} (Rs. {{ p.price }})
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</body>
+</html>

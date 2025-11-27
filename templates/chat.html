@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AskBot Chat</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        #chat-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 320px;
+            height: 420px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            background-color: white;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 9999;
+        }
+
+        #chat-header {
+            background-color: #007bff;
+            color: white;
+            padding: 12px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        #chat-messages {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            font-size: 14px;
+        }
+
+        .user-message {
+            text-align: right;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .bot-message {
+            text-align: left;
+            margin-bottom: 8px;
+            color: #444;
+        }
+
+        #chat-input {
+            display: flex;
+            border-top: 1px solid #ddd;
+        }
+
+        #message {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            outline: none;
+        }
+
+        #send-btn {
+            padding: 10px 15px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        #send-btn:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+<div id="chat-container">
+    <div id="chat-header">AskBot</div>
+    <div id="chat-messages"></div>
+    <div id="chat-input">
+        <input type="text" id="message" placeholder="Type your message..." autocomplete="off">
+        <button id="send-btn">Send</button>
+    </div>
+</div>
+
+<script>
+    const messagesDiv = document.getElementById("chat-messages");
+    const sendBtn = document.getElementById("send-btn");
+    const messageInput = document.getElementById("message");
+
+    sendBtn.onclick = () => {
+        const userMessage = messageInput.value.trim();
+        if (userMessage === "") return;
+
+        addMessage("user-message", userMessage);
+        messageInput.value = "";
+
+        fetch("/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ message: userMessage })
+        })
+        .then(res => res.json())
+        .then(data => {
+            addMessage("bot-message", data.reply);
+        })
+        .catch(err => {
+            addMessage("bot-message", "Error: " + err.message);
+        });
+    };
+
+    function addMessage(className, text) {
+        const msg = document.createElement("div");
+        msg.className = className;
+        msg.textContent = text;
+        messagesDiv.appendChild(msg);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    // Press Enter to send
+    messageInput.addEventListener("keypress", function(e) {
+        if (e.key === "Enter") sendBtn.click();
+    });
+</script>
+
+</body>
+</html>

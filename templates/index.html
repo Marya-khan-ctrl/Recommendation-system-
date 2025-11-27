@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered E-Commerce</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Added Bootstrap Icons for cart -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+    /* Chat Button Styles */
+    .whatsapp-icon {
+    position: fixed;
+    bottom: 100px;  /* Thoda upar chat icon se */
+    right: 30px;
+    width: 60px;
+    height: 60px;
+    background-color: #25D366;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    cursor: pointer;
+    z-index: 1000;
+    transition: all 0.3s ease;
+}
+.whatsapp-icon:hover {
+    background-color: #128C7E;
+    transform: scale(1.1);
+}
+    .chat-icon {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 60px;
+        height: 60px;
+        background-color: #25d366;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        cursor: pointer;
+        z-index: 1000;
+        transition: all 0.3s ease;
+    }
+    .chat-icon:hover {
+        transform: scale(1.1);
+        background-color: #128C7E;
+    }
+
+    /* Base Styles */
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(to bottom right, #edf39a, #ecc891);
+        color: #333;
+        min-height: 100vh;
+    }
+
+    /* Navigation */
+    .navbar {
+        background-color: #2c3e50 !important;
+        color: white;
+        padding: 1rem 2rem;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .logo {
+        font-size: 1.8rem;
+        font-weight: bold;
+    }
+
+    /* Search */
+    .search-category {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 4px 0 0 4px;
+        width: 300px;
+    }
+
+    .search-category-btn {
+        padding: 0.5rem 1rem;
+        border: none;
+        background-color: #3498db;
+        color: white;
+        border-radius: 0 4px 4px 0;
+        cursor: pointer;
+    }
+
+    /* Cart */
+    .cart {
+        position: relative;
+        cursor: pointer;
+        font-size: 1.5rem;
+    }
+
+    .cart-count {
+        position: absolute;
+        top: -10px;
+        right: -10px;
+        background-color: #e74c3c;
+        color: white;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 0.8rem;
+    }
+
+    /* Main Container */
+    .container {
+        padding: 2rem;
+    }
+
+    /* Product Grid */
+    .product-grid {
+        flex: 1;
+    }
+
+    .products {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    /* Product Card */
+    .product-card {
+        background-color: #9eebf5;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        transform-origin: center center;
+        margin-bottom: 30px;
+        height: 95%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .product-card:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .product-image {
+        height: 200px;
+        overflow: hidden;
+    }
+
+    .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .product-info {
+        padding: 1rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .product-title {
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+    }
+
+    .product-price {
+        color: #e74c3c;
+        font-weight: bold;
+        margin-bottom: 1rem;
+    }
+
+    /* Buttons */
+    .add-to-cart {
+        width: 100%;
+        padding: 0.5rem;
+        background-color: #3498db;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    .add-to-cart:hover {
+        background-color: #2980b9;
+    }
+
+    .card-buttons {
+        margin-top: auto;
+        padding-top: 15px;
+    }
+
+    .card-body .btn {
+        min-width: 45%;
+    }
+
+    /* Price Clusters */
+    .price-cluster-0 { border-left: 7px solid #7ad67a; }
+    .price-cluster-1 { border-left: 7px solid #6446e6; }
+    .price-cluster-2 { border-left: 7px solid #faa3a3; }
+
+    /* Category Search */
+    .similar-categories {
+        margin-top: 0.5rem;
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+
+    /* Product Detail */
+    .product-detail-container {
+        background-color: rgba(164, 247, 222, 0.85);
+        border-radius: 15px;
+        padding: 25px;
+        margin-top: 30px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Product Row/Column */
+    .product-row {
+        margin-left: -15px;
+        margin-right: -15px;
+    }
+    
+    .product-col {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .container {
+            flex-direction: column;
+        }
+        
+        .navbar {
+            flex-direction: column;
+            gap: 1rem;
+            padding: 1rem;
+        }
+        
+        .search-category {
+            width: 200px;
+        }
+    }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand logo" href="#">AI Shop</a>
+            <div class="d-flex align-items-center">
+                <form action="{{ url_for('search_by_category') }}" method="POST" class="d-flex me-3">
+                    <input type="text" name="category_name" class="form-control search-category" 
+                           placeholder="Search by category..." 
+                           value="{{ category_search if category_search }}">
+                    <button class="btn btn-primary search-category-btn" type="submit">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </form>
+                <div class="cart">
+                    <a href="{{ url_for('cart') }}" class="text-white">
+                        <i class="bi bi-cart3"></i>
+                        {% if cart_count > 0 %}
+                        <span class="cart-count">{{ cart_count }}</span>
+                        {% endif %}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Category Search Results -->
+    {% if similar_categories %}
+    <div class="container similar-categories">
+        <small>Showing results for similar categories: {{ similar_categories|join(', ') }}</small>
+    </div>
+    {% endif %}  
+    
+    {% if category_search %}
+    <div class="container current-category">
+        <small>Showing products from category: <strong>{{ category_search }}</strong></small>
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <!-- Product Listing Section -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h1>Our Products</h1>
+            </div>
+            <div class="col-md-6 text-end">
+                <div class="btn-group">
+                    <a href="{{ url_for('home') }}" class="btn btn-outline-secondary">All Products</a>
+                    <a href="{{ url_for('home') }}?price_filter=1" class="btn btn-outline-warning">Mid-Range</a>
+                    <a href="{{ url_for('home') }}?price_filter=2" class="btn btn-outline-danger">Premium</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row product-row">
+            {% for product in products %}
+            <div class="col-md-4 product-col">
+                <div class="card product-card price-cluster-{{ product.price_cluster }}">
+                    <div class="product-image">
+                        <img src="{{ product.image_url }}" class="card-img-top" alt="{{ product.name }}">
+                    </div>
+                    <div class="product-info">
+                        <h5 class="product-title">{{ product.name }}</h5>
+                        <p class="text-muted">{{ product.category }}</p>
+                        <p class="product-price">₹{{ "{:,}".format(product.price) }}</p>
+                        <p>{{ product.description[:100] }}...</p>
+                        <div class="card-buttons d-flex justify-content-between">
+                            <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-primary">View Details</a>
+                            <a href="{{ url_for('add_to_cart', product_id=product.id) }}" class="btn btn-outline-success">Add to Cart</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    <!-- WhatsApp Icon -->
+<a href="https://wa.me/923162994356" target="_blank" class="whatsapp-icon" title="Chat on WhatsApp">
+    <i class="bi bi-whatsapp"></i>
+</a>
+
+
+    <div class="chat-icon" data-bs-toggle="modal" data-bs-target="#chatModal" onclick="loadChat()">
+    <i class="bi bi-chat-dots"></i>
+</div>
+
+
+<!-- Chat Modal -->
+<div class="modal fade" id="chatModal" tabindex="-1" aria-labelledby="chatModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="chatModalLabel">AI Chat Assistant</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="chatModalBody">
+        <div class="text-center">Loading chat...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+<script>
+function loadChat() {
+    fetch("/chat")  // Flask route for `render_template("chat.html")`
+        .then(response => response.text())
+        .then(html => {
+            document.getElementById("chatModalBody").innerHTML = html;
+        })
+        .catch(error => {
+            document.getElementById("chatModalBody").innerHTML = "<p>Error loading chat.</p>";
+            console.error("Chat Load Error:", error);
+        });
+}
+</script>
